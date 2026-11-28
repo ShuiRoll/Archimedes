@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Archimetrics — Interactive Archimedes' Principle Laboratory</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Top Navigation Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button type="button" class="brand" data-nav="home" aria-label="Archimetrics Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+            <rect x="2" y="2" width="28" height="28" rx="8" fill="url(#brandGrad)" />
+            <path d="M7 19.5C9.5 17.5 12 21.5 14.5 19.5C17 17.5 19.5 21.5 22 19.5C23.5 18.3 24.5 18.7 25 19.2V25H7V19.5Z" fill="rgba(255,255,255,0.88)" />
+            <rect x="11.5" y="9" width="9" height="9" rx="2" fill="#FFFFFF" stroke="#0C4A6E" stroke-width="1.5" />
+            <defs>
+              <linearGradient id="brandGrad" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#0284C7" />
+                <stop offset="1" stop-color="#0F766E" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>Archimetrics</strong>
+          <small>Archimedes' Principle Lab</small>
+        </span>
+      </button>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <button type="button" class="nav-btn is-active" data-nav="home">Home</button>
+        <button type="button" class="nav-btn" data-nav="simulations">Simulations</button>
+        <button type="button" class="nav-btn" data-nav="analytics">
+          Analytics
+          <span class="nav-badge" id="nav-trial-count">0</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="learn">Learn</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace Container -->
+  <main class="main-container">
+    <!-- HOME VIEW -->
+    <section id="view-home" class="view is-active" aria-labelledby="home-heading">
+      <div class="hero-card">
+        <div class="hero-copy">
+          <span class="eyebrow">Physics 101 · Fluid Mechanics Laboratory</span>
+          <h1 id="home-heading">Explore <span>Archimedes' Principle</span> through interactive physics &amp; live analytics.</h1>
+          <p class="hero-subtitle">
+            One unified buoyancy physics engine (<span class="formula-inline">F<sub>b</sub> = &rho;<sub>f</sub> g V<sub>d</sub></span>),
+            three real-world laboratory environments, and an integrated Business Analytics dashboard—built to run 100% offline in your browser.
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary btn-lg" data-launch-mode="mode1">
+              Launch Mode 1: Floating &amp; Sinking Lab
+            </button>
+            <button type="button" class="btn btn-secondary btn-lg" data-nav="analytics">
+              Open Analytics Dashboard
+            </button>
+          </div>
+        </div>
+        <div class="hero-formula-box">
+          <div class="formula-pill">Core Law</div>
+          <div class="formula-display">F<sub>b</sub> = &rho;<sub>f</sub> &middot; g &middot; V<sub>d</sub></div>
+          <p class="formula-caption">
+            The upward buoyant force exerted on a body immersed in a fluid equals the weight of the fluid it displaces.
+          </p>
+          <div class="hero-mini-stats">
+            <div>
+              <strong>3</strong>
+              <span>Lab Modes</span>
+            </div>
+            <div>
+              <strong>5+</strong>
+              <span>Test Fluids</span>
+            </div>
+            <div>
+              <strong id="home-trial-count">0</strong>
+              <span>Logged Trials</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h2>Simulation Environments</h2>
+        <p>Modular team workspace — Mode 1 is active; Modes 2 and 3 are wired with shared physics hooks for teammates.</p>
+      </div>
+
+      <div class="mode-grid">
+        <article class="mode-card mode-card--ready">
+          <div class="mode-card-top">
+            <span class="mode-index">01</span>
+            <span class="status-pill status-pill--live">Ready</span>
+          </div>
+          <h3>Floating &amp; Sinking Lab</h3>
+          <p>
+            Drop objects into an interactive fluid tank with rising water levels, live force vectors, a Spring Scale &amp; Eureka Overflow Beaker, and a Mystery Material Challenge game.
+          </p>
+          <ul class="mode-tags">
+            <li>Free Drop Dynamics</li>
+            <li>Apparent Weight</li>
+            <li>Mystery Game</li>
+          </ul>
+          <button type="button" class="btn btn-primary" data-launch-mode="mode1">Open Mode 1</button>
+        </article>
+
+        <article class="mode-card mode-card--placeholder">
+          <div class="mode-card-top">
+            <span class="mode-index">02</span>
+            <span class="status-pill status-pill--wip">Teammate Placeholder</span>
+          </div>
+          <h3>Ship &amp; Cargo Loading</h3>
+          <p>
+            Load cargo onto a floating vessel hull, monitor safe draft / Plimsoll line limits, and compare cargo capacity between freshwater and seawater.
+          </p>
+          <ul class="mode-tags">
+            <li><code>js/mode2-ship.js</code></li>
+            <li>Physics Hook Ready</li>
+          </ul>
+          <button type="button" class="btn btn-outline" data-launch-mode="mode2">View Placeholder</button>
+        </article>
+
+        <article class="mode-card mode-card--placeholder">
+          <div class="mode-card-top">
+            <span class="mode-index">03</span>
+            <span class="status-pill status-pill--wip">Teammate Placeholder</span>
+          </div>
+          <h3>Submarine Buoyancy</h3>
+          <p>
+            Adjust ballast water mass inside a fixed-volume hull to demonstrate positive, neutral, and negative buoyancy across target underwater depths.
+          </p>
+          <ul class="mode-tags">
+            <li><code>js/mode3-submarine.js</code></li>
+            <li>Physics Hook Ready</li>
+          </ul>
+          <button type="button" class="btn btn-outline" data-launch-mode="mode3">View Placeholder</button>
+        </article>
+
+        <article class="mode-card mode-card--analytics">
+          <div class="mode-card-top">
+            <span class="mode-index">04</span>
+            <span class="status-pill status-pill--live">Live Dashboard</span>
+          </div>
+          <h3>Experiment Analytics</h3>
+          <p>
+            Track recorded trials across all modes, visualize <strong>F<sub>b</sub> vs. V<sub>d</sub></strong> across fluid densities, review automated interpretations, and export CSV data.
+          </p>
+          <ul class="mode-tags">
+            <li>Offline Charts</li>
+            <li>Auto-Analysis</li>
+            <li>CSV Export</li>
+          </ul>
+          <button type="button" class="btn btn-secondary" data-nav="analytics">Open Analytics</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- SIMULATIONS VIEW -->
+    <section id="view-simulations" class="view" aria-labelledby="sim-switcher-label">
+      <div class="sim-bar">
+        <div class="sim-bar-left">
+          <span id="sim-switcher-label" class="sim-bar-label">Environment:</span>
+          <div class="mode-tabs" role="tablist" aria-label="Simulation Modes">
+            <button type="button" class="mode-tab is-active" role="tab" aria-selected="true" data-mode="mode1">
+              <span class="tab-dot tab-dot--live"></span> 01 · Floating &amp; Sinking
+            </button>
+            <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="mode2">
+              <span class="tab-dot tab-dot--wip"></span> 02 · Ship &amp; Cargo
+            </button>
+            <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="mode3">
+              <span class="tab-dot tab-dot--wip"></span> 03 · Submarine
+            </button>
+          </div>
+        </div>
+        <div class="sim-bar-right">
+          <button type="button" class="btn btn-ghost btn-sm" data-nav="analytics">
+            View Logged Trials (<span id="sim-trial-count">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- Active simulation mode mounts here -->
+      <div id="simulation-mount" class="simulation-mount"></div>
+    </section>
+
+    <!-- ANALYTICS VIEW -->
+    <section id="view-analytics" class="view" aria-label="Experiment Analytics Dashboard">
+      <div id="analytics-mount"></div>
+    </section>
+
+    <!-- LEARN VIEW -->
+    <section id="view-learn" class="view" aria-label="Physics Principles and Documentation">
+      <div id="learn-mount"></div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!--
+    Classic script loading (no ES module CORS issues when opened directly via file://).
+    All modules attach cleanly to window.Archimetrics.
+  -->
+  <script src="js/physics.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/mode1-floating.js"></script>
+  <script src="js/mode2-ship.js"></script>
+  <script src="js/mode3-submarine.js"></script>
+  <script src="js/analytics.js"></script>
+  <script src="js/learn.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
