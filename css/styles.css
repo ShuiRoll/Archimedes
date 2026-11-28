@@ -41,6 +41,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html, body {
   margin: 0;
   padding: 0;
@@ -1193,6 +1197,73 @@ input[type="range"] {
 @keyframes toastIn {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- Mode 2 & 3 Specific Controls --- */
+.crate-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.crate-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, transform 0.1s ease, background 0.15s ease;
+}
+
+.crate-btn:hover {
+  border-color: var(--primary);
+  background: var(--surface-alt);
+}
+
+.crate-btn:active {
+  transform: translateY(1px);
+}
+
+.crate-btn strong {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.15;
+}
+
+.crate-btn small {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--text-subtle);
+}
+
+.crate-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  border: 2px solid transparent;
+  flex-shrink: 0;
+}
+
+.mission-progress-wrap {
+  width: 100%;
+  height: 8px;
+  background: rgba(146, 64, 14, 0.15);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.mission-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #0284c7, #10b981);
+  border-radius: 999px;
+  transition: width 0.08s linear;
 }
 
 /* --- Responsive --- */

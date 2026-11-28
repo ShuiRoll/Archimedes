@@ -36,7 +36,7 @@
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, width, height);
 
-    const pad = { top: 34, right: 20, bottom: 44, left: 58 };
+    const pad = { top: 34, right: 20, bottom: 44, left: 68 };
     const plotW = width - pad.left - pad.right;
     const plotH = height - pad.top - pad.bottom;
 
@@ -55,6 +55,9 @@
     ctx.font = "11px Segoe UI, system-ui, sans-serif";
     ctx.fillStyle = "#64748b";
 
+    const useKN = maxF >= 10000;
+    const useKL = maxV >= 2000;
+
     const ySteps = 5;
     for (let i = 0; i <= ySteps; i++) {
       const fVal = (maxF / ySteps) * i;
@@ -65,7 +68,8 @@
       ctx.stroke();
       ctx.textAlign = "right";
       ctx.textBaseline = "middle";
-      ctx.fillText(fVal.toFixed(0) + " N", pad.left - 8, y);
+      const label = useKN ? (fVal / 1000).toFixed(0) + " kN" : fVal.toFixed(0) + " N";
+      ctx.fillText(label, pad.left - 8, y);
     }
 
     const xSteps = 5;
@@ -78,7 +82,8 @@
       ctx.stroke();
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
-      ctx.fillText(vVal.toFixed(0) + " L", x, pad.top + plotH + 8);
+      const label = useKL ? (vVal / 1000).toFixed(1) + " m³" : vVal.toFixed(0) + " L";
+      ctx.fillText(label, x, pad.top + plotH + 8);
     }
 
     // Axes
