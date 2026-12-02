@@ -2,11 +2,8 @@
  * ============================================================================
  * Archimetrics — Experiment Analytics Dashboard (js/analytics.js)
  * ============================================================================
- * Connects physics experimentation to Business Analytics:
- *   - Real-time KPI summary across Mode 1, Mode 2, and Mode 3
- *   - Offline Canvas scatter/line plot: Buoyant Force (N) vs Displaced Volume (L)
- *   - Behavior distribution chart (Floating / Neutral / Sinking)
- *   - Automated trend interpretation + filterable table + CSV export
+ * Tracks and visualizes recorded trials across all three Row-3 Archimedes'
+ * Principle laboratories with hover tooltips, automated analysis, PNG & CSV.
  * ============================================================================
  */
 (function (global) {
@@ -17,6 +14,7 @@
   let containerEl = null;
   let activeModeFilter = "all";
   let activeFluidFilter = "all";
+  let scatterHitPoints = [];
   let initialized = false;
 
   function escapeHtml(text) {
@@ -31,13 +29,13 @@
     containerEl.innerHTML = `
       <div class="analytics-header">
         <div>
-          <h2>Experiment Analytics Dashboard</h2>
-          <p>Analyze logged buoyancy experiments across modes, compare fluid densities, and export trial datasets.</p>
+          <h2>Experiment Analytics</h2>
+          <p>Compare displacement curves (F<sub>b</sub> vs. V<sub>d</sub>) across all three Archimedes' Principle laboratories.</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-outline btn-sm" id="an-btn-sample">Load Sample Dataset</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="an-btn-csv">Export CSV</button>
-          <button type="button" class="btn btn-danger-outline btn-sm" id="an-btn-clear">Clear All</button>
+          <button type="button" class="btn btn-primary btn-sm" id="an-btn-csv">Export CSV</button>
+          <button type="button" class="btn btn-danger-outline btn-sm" id="an-btn-clear">Clear</button>
         </div>
       </div>
 
@@ -51,7 +49,7 @@
           <strong id="an-kpi-fluids">0</strong>
         </div>
         <div class="kpi-card">
-          <span>Modes Active</span>
+          <span>Labs Active</span>
           <strong id="an-kpi-modes">0</strong>
         </div>
         <div class="kpi-card">
@@ -63,36 +61,43 @@
       <div class="chart-grid">
         <div class="panel">
           <div class="panel-header">
-            <h3 class="panel-title">Buoyant Force (F<sub>b</sub>) vs. Displaced Volume (V<sub>d</sub>)</h3>
-            <span style="font-size:0.78rem;color:var(--text-subtle);">Dashed lines = theoretical slope (&rho;<sub>f</sub> &middot; g)</span>
+            <div>
+              <h3 class="panel-title">Buoyant Force (F<sub>b</sub>) vs. Displaced Volume (V<sub>d</sub>)</h3>
+              <span style="font-size:0.76rem;color:var(--text-muted);">Hover any point for slope &amp; fluid details</span>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="an-dl-scatter">PNG</button>
           </div>
-          <canvas id="an-chart-scatter" class="chart-canvas"></canvas>
+          <div class="chart-wrap">
+            <canvas id="an-chart-scatter" class="chart-canvas"></canvas>
+            <div id="an-scatter-tooltip" class="chart-tooltip"></div>
+          </div>
         </div>
 
         <div class="panel">
           <div class="panel-header">
-            <h3 class="panel-title">Buoyancy Behavior Distribution</h3>
+            <h3 class="panel-title">Behavior Distribution</h3>
+            <button type="button" class="btn btn-ghost btn-sm" id="an-dl-behavior">PNG</button>
           </div>
           <canvas id="an-chart-behavior" class="chart-canvas"></canvas>
         </div>
       </div>
 
-      <div class="panel" style="margin-bottom:18px;">
-        <div class="panel-header">
+      <div class="panel" style="margin-bottom:16px;">
+        <div class="panel-header" style="margin-bottom:8px;">
           <h3 class="panel-title">Automated Analytics Interpretation</h3>
         </div>
-        <p id="an-summary-text" style="margin:0;color:var(--text-muted);font-size:0.9rem;"></p>
+        <p id="an-summary-text" style="margin:0;color:var(--text-muted);font-size:0.88rem;"></p>
       </div>
 
       <div class="panel">
         <div class="panel-header">
           <h3 class="panel-title">Recorded Experiment Log</h3>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <select id="an-filter-mode" class="select-input" style="width:auto;padding:6px 10px;" aria-label="Filter by mode">
-              <option value="all">All Modes</option>
-              <option value="Mode 1: Floating & Sinking">Mode 1: Floating &amp; Sinking</option>
-              <option value="Mode 2: Ship & Cargo">Mode 2: Ship &amp; Cargo</option>
-              <option value="Mode 3: Submarine">Mode 3: Submarine</option>
+            <select id="an-filter-mode" class="select-input" style="width:auto;padding:6px 10px;" aria-label="Filter by lab">
+              <option value="all">All Labs</option>
+              <option value="Lab 01: Floating & Sinking">Lab 01: Floating &amp; Sinking</option>
+              <option value="Lab 02: Apparent Weight">Lab 02: Apparent Weight</option>
+              <option value="Lab 03: Density & Mystery">Lab 03: Density &amp; Mystery</option>
             </select>
             <select id="an-filter-fluid" class="select-input" style="width:auto;padding:6px 10px;" aria-label="Filter by fluid">
               <option value="all">All Fluids</option>
@@ -110,8 +115,8 @@
             <thead>
               <tr>
                 <th>Time</th>
-                <th>Mode</th>
-                <th>Object / Scenario</th>
+                <th>Lab</th>
+                <th>Object / Trial</th>
                 <th>Fluid (&rho;<sub>f</sub>)</th>
                 <th>&rho;<sub>o</sub> (kg/m³)</th>
                 <th>V<sub>d</sub> (L)</th>
@@ -130,22 +135,26 @@
 
     containerEl.querySelector("#an-btn-sample").addEventListener("click", () => {
       Archimetrics.Store.seedSampleData();
-      Archimetrics.showToast("Loaded 8 sample trials across Freshwater, Seawater, Oil, and Glycerin.");
+      Archimetrics.showToast("Loaded 9 sample trials across Labs 01, 02, and 03.");
     });
 
     containerEl.querySelector("#an-btn-csv").addEventListener("click", () => {
       const ok = Archimetrics.Store.exportCSV(getFilteredTrials());
-      if (ok) {
-        Archimetrics.showToast("Exported experiment log to CSV.");
-      } else {
-        Archimetrics.showToast("No trials available to export yet.");
-      }
+      Archimetrics.showToast(ok ? "Exported experiment log to CSV." : "No trials available to export yet.");
     });
 
     containerEl.querySelector("#an-btn-clear").addEventListener("click", () => {
       if (!Archimetrics.Store.getTrials().length) return;
       Archimetrics.Store.clearTrials();
       Archimetrics.showToast("Cleared all recorded trials.");
+    });
+
+    containerEl.querySelector("#an-dl-scatter").addEventListener("click", () => {
+      Archimetrics.saveCanvasPNG(containerEl.querySelector("#an-chart-scatter"), "archimetrics-fb-vs-vd.png");
+    });
+
+    containerEl.querySelector("#an-dl-behavior").addEventListener("click", () => {
+      Archimetrics.saveCanvasPNG(containerEl.querySelector("#an-chart-behavior"), "archimetrics-behavior.png");
     });
 
     containerEl.querySelector("#an-filter-mode").addEventListener("change", (e) => {
@@ -156,6 +165,47 @@
     containerEl.querySelector("#an-filter-fluid").addEventListener("change", (e) => {
       activeFluidFilter = e.target.value;
       refresh();
+    });
+
+    const scatterCanvas = containerEl.querySelector("#an-chart-scatter");
+    const tooltip = containerEl.querySelector("#an-scatter-tooltip");
+
+    scatterCanvas.addEventListener("pointermove", (e) => {
+      const rect = scatterCanvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+
+      let closest = null;
+      let minDist = 14;
+      for (const pt of scatterHitPoints) {
+        const d = Math.hypot(mx - pt.x, my - pt.y);
+        if (d < minDist) {
+          minDist = d;
+          closest = pt;
+        }
+      }
+
+      if (!closest) {
+        tooltip.style.display = "none";
+        return;
+      }
+
+      const t = closest.trial;
+      const slope = t.displacedLiters > 0 ? t.buoyantForceN / t.displacedLiters : 0;
+      tooltip.innerHTML = `
+        <strong>${escapeHtml(t.label)}</strong>
+        <div>${escapeHtml(t.mode)}</div>
+        <div>Fluid: ${escapeHtml(t.fluidName)} (${t.fluidDensity.toFixed(0)} kg/m³)</div>
+        <div>V<sub>d</sub> = ${t.displacedLiters.toFixed(2)} L &middot; F<sub>b</sub> = ${t.buoyantForceN.toFixed(2)} N</div>
+        <div>Slope F<sub>b</sub>/V<sub>d</sub> = ${slope.toFixed(2)} N/L</div>
+      `;
+      tooltip.style.display = "block";
+      tooltip.style.left = `${Math.min(rect.width - 210, Math.max(8, closest.x + 12))}px`;
+      tooltip.style.top = `${Math.max(8, closest.y - 68)}px`;
+    });
+
+    scatterCanvas.addEventListener("pointerleave", () => {
+      tooltip.style.display = "none";
     });
   }
 
@@ -169,23 +219,20 @@
 
   function buildSummaryText(filtered, summary) {
     if (summary.total === 0) {
-      return (
-        "No trials recorded yet. Go to Mode 1 and click 'Record Trial to Analytics' (or click 'Load Sample Dataset' above) " +
-        "to visualize the linear relationship between buoyant force and displaced volume across fluids."
-      );
+      return "No trials recorded yet. Run an experiment in Labs 01–03 and click 'Record Trial' (or click 'Load Sample Dataset') to verify F_b = ρ_f · g · V_d across fluids.";
     }
-
     const floatPct = ((summary.counts.floating / summary.total) * 100).toFixed(1);
     const sinkPct = ((summary.counts.sinking / summary.total) * 100).toFixed(1);
+    const positive = filtered.filter((t) => t.displacedLiters > 0);
     const avgRatio =
-      filtered.reduce((acc, t) => acc + (t.displacedLiters > 0 ? t.buoyantForceN / t.displacedLiters : 0), 0) /
-      Math.max(1, filtered.filter((t) => t.displacedLiters > 0).length);
+      positive.reduce((acc, t) => acc + t.buoyantForceN / t.displacedLiters, 0) /
+      Math.max(1, positive.length);
 
     return (
-      `Across ${summary.total} recorded trial(s) spanning ${summary.fluidsTested} fluid(s), ` +
+      `Across ${summary.total} trial(s) spanning ${summary.modesTested} lab(s) and ${summary.fluidsTested} fluid(s), ` +
       `${floatPct}% floated and ${sinkPct}% sank (${summary.counts.neutral} neutral). ` +
-      `The average buoyant force gained per liter of displaced fluid is ${avgRatio.toFixed(2)} N/L ` +
-      `(confirming F_b / V_d = ρ_f · g, where freshwater yields 9.81 N/L and denser fluids like seawater or glycerin yield steeper slopes).`
+      `Average buoyant force per liter displaced is ${avgRatio.toFixed(2)} N/L — confirming the linear relationship F_b / V_d = ρ_f · g ` +
+      `(8.34 N/L in oil, 9.81 N/L in freshwater, 10.06 N/L in seawater, and 12.36 N/L in glycerin).`
     );
   }
 
@@ -201,19 +248,21 @@
     containerEl.querySelector("#an-kpi-peak").textContent = `${summary.maxBuoyantN.toFixed(1)} N`;
     containerEl.querySelector("#an-summary-text").textContent = buildSummaryText(filtered, summary);
 
-    // Render offline charts
-    const scatterCanvas = containerEl.querySelector("#an-chart-scatter");
-    const behaviorCanvas = containerEl.querySelector("#an-chart-behavior");
-    Archimetrics.Charts.renderBuoyancyScatterChart(scatterCanvas, filtered);
-    Archimetrics.Charts.renderBehaviorChart(behaviorCanvas, summary.counts);
+    scatterHitPoints = Archimetrics.Charts.renderBuoyancyScatterChart(
+      containerEl.querySelector("#an-chart-scatter"),
+      filtered
+    );
+    Archimetrics.Charts.renderBehaviorChart(
+      containerEl.querySelector("#an-chart-behavior"),
+      summary.counts
+    );
 
-    // Render table
     const tbody = containerEl.querySelector("#an-table-body");
     if (!filtered.length) {
       tbody.innerHTML = `
         <tr>
           <td colspan="11" style="text-align:center;color:var(--text-subtle);padding:24px;">
-            No matching trials yet. Record experiments from any simulation mode or click "Load Sample Dataset".
+            No matching trials yet. Record experiments from any lab or click "Load Sample Dataset".
           </td>
         </tr>
       `;
@@ -235,9 +284,7 @@
             <td><span class="state-badge state-badge--${escapeHtml(t.status)}">${escapeHtml(t.status)}</span></td>
             <td>${escapeHtml(t.notes)}</td>
             <td>
-              <button type="button" class="btn btn-ghost btn-sm" data-delete-trial="${escapeHtml(t.id)}" aria-label="Delete trial">
-                &times;
-              </button>
+              <button type="button" class="btn btn-ghost btn-sm" data-delete-trial="${escapeHtml(t.id)}" aria-label="Delete trial">&times;</button>
             </td>
           </tr>
         `
@@ -245,9 +292,7 @@
       .join("");
 
     tbody.querySelectorAll("[data-delete-trial]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        Archimetrics.Store.deleteTrial(btn.dataset.deleteTrial);
-      });
+      btn.addEventListener("click", () => Archimetrics.Store.deleteTrial(btn.dataset.deleteTrial));
     });
   }
 
@@ -259,8 +304,5 @@
     refresh();
   }
 
-  Archimetrics.Analytics = {
-    init,
-    refresh
-  };
+  Archimetrics.Analytics = { init, refresh };
 })(window);

@@ -2,10 +2,10 @@
  * ============================================================================
  * Archimetrics — Shared Archimedes' Principle Physics Engine (js/physics.js)
  * ============================================================================
- * Single source of truth for all buoyancy calculations across:
- *   - Mode 1: Floating & Sinking / Apparent Weight / Mystery Material Lab
- *   - Mode 2: Ship & Cargo Loading (Teammate module)
- *   - Mode 3: Submarine Buoyancy (Teammate module)
+ * Single source of truth for all three Row-3 Archimedes' Principle Labs:
+ *   - Lab 01: Floating & Sinking Laboratory (equilibrium & water displacement)
+ *   - Lab 02: Apparent Weight & Eureka Overflow Lab (W - W_app = F_b = W_disp)
+ *   - Lab 03: Fluid Density & Mystery Material Lab (rho_o = m / V across fluids)
  *
  * Core Equations (SI Units):
  *   1. Object Density:          rho_o = m / V                      [kg/m^3]
@@ -13,7 +13,7 @@
  *   3. Buoyant Force:           F_b   = rho_f * g * V_d            [N]
  *   4. Net Vertical Force:      F_net = F_b - W                    [N] (in fluid, ignoring drag)
  *   5. Submerged Fraction:      V_sub / V = min(1, rho_o / rho_f)  [dimensionless]
- *   6. Apparent Weight:         W_app = max(0, W - F_b)            [N] (on suspended spring scale)
+ *   6. Apparent Weight:         W_app = max(0, W - F_b)            [N] (suspended spring scale)
  *   7. Displaced Fluid Weight:  W_disp = rho_f * g * V_d = F_b     [N]
  * ============================================================================
  */
@@ -29,88 +29,77 @@
     mars: { id: "mars", name: "Mars", g: 3.72 }
   };
 
-  /** Reference fluid catalog (density in kg/m^3) */
+  /** Reference laboratory fluid catalog (density in kg/m^3) */
   const FLUIDS = {
     freshwater: {
       id: "freshwater",
       name: "Freshwater",
       density: 1000,
-      surfaceColor: "rgba(56, 189, 248, 0.58)",
-      deepColor: "rgba(2, 132, 199, 0.78)",
-      strokeColor: "#0284c7",
-      chartColor: "#0284c7"
+      surfaceColor: "rgba(56, 189, 248, 0.45)",
+      deepColor: "rgba(2, 132, 199, 0.72)",
+      strokeColor: "#38bdf8",
+      chartColor: "#38bdf8"
     },
     seawater: {
       id: "seawater",
       name: "Seawater",
       density: 1025,
-      surfaceColor: "rgba(20, 184, 166, 0.62)",
-      deepColor: "rgba(15, 118, 110, 0.84)",
-      strokeColor: "#0f766e",
-      chartColor: "#0f766e"
+      surfaceColor: "rgba(45, 212, 191, 0.46)",
+      deepColor: "rgba(15, 118, 110, 0.74)",
+      strokeColor: "#2dd4bf",
+      chartColor: "#2dd4bf"
     },
     oil: {
       id: "oil",
       name: "Vegetable Oil",
       density: 850,
-      surfaceColor: "rgba(251, 191, 36, 0.56)",
-      deepColor: "rgba(217, 119, 6, 0.74)",
-      strokeColor: "#d97706",
-      chartColor: "#d97706"
+      surfaceColor: "rgba(251, 191, 36, 0.44)",
+      deepColor: "rgba(217, 119, 6, 0.68)",
+      strokeColor: "#fbbf24",
+      chartColor: "#fbbf24"
     },
     glycerin: {
       id: "glycerin",
       name: "Glycerin",
       density: 1260,
-      surfaceColor: "rgba(167, 139, 250, 0.52)",
-      deepColor: "rgba(109, 40, 217, 0.70)",
-      strokeColor: "#7c3aed",
-      chartColor: "#7c3aed"
+      surfaceColor: "rgba(167, 139, 250, 0.44)",
+      deepColor: "rgba(109, 40, 217, 0.68)",
+      strokeColor: "#a78bfa",
+      chartColor: "#a78bfa"
     },
     custom: {
       id: "custom",
       name: "Custom Fluid",
       density: 1100,
-      surfaceColor: "rgba(99, 102, 241, 0.52)",
-      deepColor: "rgba(55, 48, 163, 0.74)",
-      strokeColor: "#4f46e5",
-      chartColor: "#4f46e5"
+      surfaceColor: "rgba(129, 140, 248, 0.44)",
+      deepColor: "rgba(67, 56, 202, 0.7)",
+      strokeColor: "#818cf8",
+      chartColor: "#818cf8"
     }
   };
 
-  /** Reference solid materials (density in kg/m^3) for presets & Mystery Game */
+  /** Reference solid materials (density in kg/m^3) for presets & Mystery Lab */
   const MATERIALS = [
-    { id: "cork", name: "Cork", density: 240, color: "#c2956e", stroke: "#7c5636", texture: "speckled" },
-    { id: "pine", name: "Pine Wood", density: 500, color: "#d9a066", stroke: "#8a5a2b", texture: "wood" },
-    { id: "oak", name: "Oak Wood", density: 750, color: "#a47148", stroke: "#5c3a21", texture: "wood" },
+    { id: "cork", name: "Cork", density: 240, color: "#d4a373", stroke: "#8a5a2b", texture: "speckled" },
+    { id: "pine", name: "Pine Wood", density: 500, color: "#e0a96d", stroke: "#9c6632", texture: "wood" },
+    { id: "oak", name: "Oak Wood", density: 750, color: "#b07d52", stroke: "#6b4423", texture: "wood" },
     { id: "ice", name: "Ice Block", density: 917, color: "#bae6fd", stroke: "#38bdf8", texture: "gloss" },
-    { id: "hdpe", name: "HDPE Plastic", density: 950, color: "#f97316", stroke: "#c2410c", texture: "matte" },
-    { id: "brick", name: "Clay Brick", density: 1800, color: "#b94a3e", stroke: "#7f1d1d", texture: "speckled" },
-    { id: "aluminum", name: "Aluminum", density: 2700, color: "#cbd5e1", stroke: "#475569", texture: "metal" },
-    { id: "iron", name: "Iron / Steel", density: 7870, color: "#64748b", stroke: "#1e293b", texture: "metal" }
+    { id: "hdpe", name: "HDPE Plastic", density: 950, color: "#fb923c", stroke: "#c2410c", texture: "matte" },
+    { id: "brick", name: "Clay Brick", density: 1800, color: "#d95d4e", stroke: "#8f251b", texture: "speckled" },
+    { id: "aluminum", name: "Aluminum", density: 2700, color: "#cbd5e1", stroke: "#64748b", texture: "metal" },
+    { id: "iron", name: "Iron / Steel", density: 7870, color: "#64748b", stroke: "#334155", texture: "metal" }
   ];
 
-  /** Convert Liters to cubic meters (1 m^3 = 1000 L) */
   function litersToM3(liters) {
     return liters / 1000;
   }
 
-  /** Convert cubic meters to Liters */
   function m3ToLiters(m3) {
     return m3 * 1000;
   }
 
   /**
-   * Core Archimedes' Principle calculation for Mode 1 (Floating/Sinking & Apparent Weight).
-   *
-   * @param {Object} params
-   * @param {number} params.massKg         Object mass in kg (> 0)
-   * @param {number} params.volumeLiters   Object volume in Liters (> 0)
-   * @param {number} params.fluidDensity   Fluid density in kg/m^3 (> 0)
-   * @param {number} [params.gravity=9.81] Gravitational acceleration in m/s^2
-   * @param {number|null} [params.immersionFraction=null]
-   *        Optional forced immersion fraction [0..1] (used by Spring Scale mode).
-   *        When null, computes natural free-drop equilibrium state.
+   * Core Archimedes' Principle solver used by Labs 01, 02, and 03.
    */
   function calculateBuoyancy(params) {
     const massKg = Math.max(0.01, Number(params.massKg) || 1);
@@ -119,11 +108,10 @@
     const gravity = Math.max(0.1, Number(params.gravity) || 9.81);
 
     const volumeM3 = litersToM3(volumeLiters);
-    const objectDensity = massKg / volumeM3;                  // rho_o = m / V
-    const weightN = massKg * gravity;                         // W = m * g
-    const maxBuoyantForceN = fluidDensity * gravity * volumeM3; // F_b,max when fully submerged
+    const objectDensity = massKg / volumeM3;
+    const weightN = massKg * gravity;
+    const maxBuoyantForceN = fluidDensity * gravity * volumeM3;
 
-    // Determine buoyancy regime using a 0.5% tolerance band for neutral buoyancy
     const relativeDiff = Math.abs(objectDensity - fluidDensity) / fluidDensity;
     let status = "floating";
     if (relativeDiff <= 0.005) {
@@ -132,11 +120,9 @@
       status = "sinking";
     }
 
-    // Natural equilibrium submerged fraction
     const eqSubmergedFraction =
       status === "floating" ? Math.min(1, objectDensity / fluidDensity) : 1;
 
-    // Active immersion fraction (either user-controlled on spring scale, or equilibrium)
     const hasOverride =
       typeof params.immersionFraction === "number" && !Number.isNaN(params.immersionFraction);
     const activeFraction = hasOverride
@@ -147,21 +133,13 @@
     const displacedVolumeLiters = m3ToLiters(displacedVolumeM3);
     const displacedMassKg = fluidDensity * displacedVolumeM3;
 
-    // F_b = rho_f * g * V_d = weight of displaced fluid
     const buoyantForceN = fluidDensity * gravity * displacedVolumeM3;
     const displacedFluidWeightN = buoyantForceN;
-
-    // Net vertical force if freely immersed at activeFraction (ignoring drag / contact)
     const netForceInFluidN = buoyantForceN - weightN;
-
-    // Initial net force when fully submerged (determines rise vs sink tendency)
     const netForceFullySubmergedN = maxBuoyantForceN - weightN;
-
-    // Normal force from tank floor when resting on bottom (sinking objects only)
     const floorNormalForceN =
       !hasOverride && status === "sinking" ? Math.max(0, weightN - maxBuoyantForceN) : 0;
 
-    // Apparent weight when suspended on a spring scale (string goes slack at 0 N if F_b >= W)
     const apparentWeightN = Math.max(0, weightN - buoyantForceN);
     const scaleStringSlack = buoyantForceN >= weightN - 1e-6;
 
@@ -187,138 +165,107 @@
       floorNormalForceN,
       apparentWeightN,
       scaleStringSlack,
-      status // "floating" | "neutral" | "sinking"
-    };
-  }
-
-  /**
-   * Shared physics hook for Mode 2 (Ship & Cargo Loading — Teammate Module).
-   * Models a hollow hull with fixed outer volume and a Plimsoll safe-draft threshold.
-   */
-  function calculateShipBuoyancy(params) {
-    const hullMassKg = Math.max(100, Number(params.hullMassKg) || 12000);
-    const cargoMassKg = Math.max(0, Number(params.cargoMassKg) || 0);
-    const hullVolumeM3 = Math.max(1, Number(params.hullVolumeM3) || 40);
-    const safeDraftLimit = Number(params.safeDraftLimit) || 0.85;
-    const fluidDensity = Math.max(100, Number(params.fluidDensity) || 1025);
-    const gravity = Number(params.gravity) || 9.81;
-
-    const totalMassKg = hullMassKg + cargoMassKg;
-    const avgDensity = totalMassKg / hullVolumeM3;
-    const weightN = totalMassKg * gravity;
-    const maxBuoyantForceN = fluidDensity * gravity * hullVolumeM3;
-
-    const flooded = avgDensity >= fluidDensity;
-    const draftFraction = flooded ? 1 : avgDensity / fluidDensity;
-    const overSafeLimit = !flooded && draftFraction > safeDraftLimit;
-
-    const displacedVolumeM3 = flooded ? hullVolumeM3 : totalMassKg / fluidDensity;
-    const buoyantForceN = fluidDensity * gravity * displacedVolumeM3;
-    const maxSafeTotalMassKg = fluidDensity * hullVolumeM3 * safeDraftLimit;
-    const remainingSafeCargoKg = Math.max(0, maxSafeTotalMassKg - totalMassKg);
-
-    return {
-      totalMassKg,
-      hullVolumeM3,
-      avgDensity,
-      fluidDensity,
-      weightN,
-      buoyantForceN,
-      maxBuoyantForceN,
-      displacedVolumeM3,
-      displacedVolumeLiters: m3ToLiters(displacedVolumeM3),
-      draftFraction,
-      draftPercent: draftFraction * 100,
-      overSafeLimit,
-      flooded,
-      remainingSafeCargoKg,
-      status: flooded ? "sinking" : "floating"
-    };
-  }
-
-  /**
-   * Shared physics hook for Mode 3 (Submarine Buoyancy — Teammate Module).
-   * Fixed outer hull volume; adding/venting ballast water changes total mass.
-   */
-  function calculateSubmarineBuoyancy(params) {
-    const dryMassKg = Math.max(100, Number(params.dryMassKg) || 18000);
-    const ballastMassKg = Math.max(0, Number(params.ballastMassKg) || 0);
-    const hullVolumeM3 = Math.max(1, Number(params.hullVolumeM3) || 22);
-    const fluidDensity = Math.max(100, Number(params.fluidDensity) || 1025);
-    const gravity = Number(params.gravity) || 9.81;
-
-    const totalMassKg = dryMassKg + ballastMassKg;
-    const avgDensity = totalMassKg / hullVolumeM3;
-    const weightN = totalMassKg * gravity;
-    const buoyantForceN = fluidDensity * gravity * hullVolumeM3; // Fully submerged hull
-    const netForceN = buoyantForceN - weightN;
-    const neutralBallastKg = Math.max(0, fluidDensity * hullVolumeM3 - dryMassKg);
-
-    const relativeDiff = Math.abs(avgDensity - fluidDensity) / fluidDensity;
-    let status = "floating";
-    if (relativeDiff <= 0.005) {
-      status = "neutral";
-    } else if (avgDensity > fluidDensity) {
-      status = "sinking";
-    }
-
-    return {
-      totalMassKg,
-      dryMassKg,
-      ballastMassKg,
-      neutralBallastKg,
-      hullVolumeM3,
-      avgDensity,
-      fluidDensity,
-      weightN,
-      buoyantForceN,
-      netForceN,
-      displacedVolumeM3: hullVolumeM3,
-      displacedVolumeLiters: m3ToLiters(hullVolumeM3),
       status
     };
   }
 
-  /** Generate clear physics interpretation text for Mode 1 results */
-  function interpretBuoyancy(result, fluidName, subMode) {
+  function interpretBuoyancy(result, fluidName, rigMode) {
     const rhoO = result.objectDensity.toFixed(1);
     const rhoF = result.fluidDensity.toFixed(0);
     const fb = result.buoyantForceN.toFixed(2);
     const w = result.weightN.toFixed(2);
     const vd = result.displacedVolumeLiters.toFixed(2);
 
-    if (subMode === "scale") {
+    if (rigMode === "scale") {
       if (result.scaleStringSlack) {
         return (
           `At ${result.submergedPercent.toFixed(0)}% immersion in ${fluidName}, the upward buoyant force ` +
-          `(${fb} N) already supports the object's weight (${w} N). The spring scale reads 0.00 N because the string goes slack and the object floats independently.`
+          `(${fb} N) already supports the object's weight (${w} N). The spring scale reads 0.00 N because the string goes slack.`
         );
       }
       return (
         `Lowering the object to ${result.submergedPercent.toFixed(0)}% immersion displaces ${vd} L of ${fluidName} ` +
-        `(weight = ${fb} N). This upward buoyant force reduces the spring scale reading from ${w} N in air to an apparent weight of ${result.apparentWeightN.toFixed(2)} N.`
+        `(weight = ${fb} N), reducing the spring scale from ${w} N in air to an apparent weight of ${result.apparentWeightN.toFixed(2)} N.`
       );
     }
 
     if (result.status === "floating") {
       return (
-        `Floats: The object's density (${rhoO} kg/m³) is lower than ${fluidName} (${rhoF} kg/m³). ` +
-        `At equilibrium, ${result.submergedPercent.toFixed(1)}% of its volume is submerged, displacing ${vd} L of fluid whose weight (${fb} N) exactly balances the object's weight (${w} N).`
+        `Floats: Object density (${rhoO} kg/m³) is lower than ${fluidName} (${rhoF} kg/m³). ` +
+        `At equilibrium, ${result.submergedPercent.toFixed(1)}% is submerged, displacing ${vd} L of fluid whose weight (${fb} N) balances Weight (${w} N).`
       );
     }
 
     if (result.status === "neutral") {
       return (
-        `Neutral Buoyancy: The object's density (${rhoO} kg/m³) matches ${fluidName} (${rhoF} kg/m³). ` +
-        `When fully submerged, the buoyant force (${fb} N) equals the object's weight (${w} N), so it stays suspended at any depth with zero net vertical force.`
+        `Neutral Buoyancy: Object density (${rhoO} kg/m³) matches ${fluidName} (${rhoF} kg/m³). ` +
+        `When fully submerged, displaced fluid weight (${fb} N) equals Weight (${w} N), so it stays suspended.`
       );
     }
 
     return (
-      `Sinks: The object's density (${rhoO} kg/m³) exceeds ${fluidName} (${rhoF} kg/m³). ` +
-      `Even when 100% submerged (${vd} L displaced), the maximum buoyant force (${fb} N) is less than the object's weight (${w} N), leaving a downward net force of ${Math.abs(result.netForceFullySubmergedN).toFixed(2)} N while sinking (and ${result.floorNormalForceN.toFixed(2)} N normal force once resting on the tank floor).`
+      `Sinks: Object density (${rhoO} kg/m³) exceeds ${fluidName} (${rhoF} kg/m³). ` +
+      `Even at 100% submersion (${vd} L displaced), maximum buoyant force (${fb} N) is less than Weight (${w} N), leaving a floor normal force of ${result.floorNormalForceN.toFixed(2)} N at rest.`
     );
   }
+
+  /** Shared Web Audio synthesizer (zero external audio files) */
+  const SoundFX = (() => {
+    let ac = null;
+    function getCtx() {
+      if (!ac) {
+        const Ctx = global.AudioContext || global.webkitAudioContext;
+        if (Ctx) ac = new Ctx();
+      }
+      if (ac && ac.state === "suspended") ac.resume().catch(() => {});
+      return ac;
+    }
+
+    function playSplash(intensity) {
+      const ctx = getCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const dur = 0.2;
+      const size = Math.floor(ctx.sampleRate * dur);
+      const buf = ctx.createBuffer(1, size, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < size; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (size * 0.35));
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(520 + intensity * 380, now);
+      filter.Q.value = 1.4;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(Math.min(0.22, 0.05 + intensity * 0.14), now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.start(now);
+    }
+
+    function playChime(isSuccess) {
+      const ctx = getCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = isSuccess ? [523.25, 659.25, 783.99] : [300, 230];
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = isSuccess ? "triangle" : "sawtooth";
+        osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+        gain.gain.setValueAtTime(0.08, now + idx * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.24);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.08);
+        osc.stop(now + idx * 0.08 + 0.25);
+      });
+    }
+
+    return { playSplash, playChime };
+  })();
 
   Archimetrics.Physics = {
     GRAVITY_PRESETS,
@@ -327,8 +274,7 @@
     litersToM3,
     m3ToLiters,
     calculateBuoyancy,
-    calculateShipBuoyancy,
-    calculateSubmarineBuoyancy,
     interpretBuoyancy
   };
+  Archimetrics.SoundFX = SoundFX;
 })(window);

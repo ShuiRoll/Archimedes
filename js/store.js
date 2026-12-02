@@ -2,17 +2,15 @@
  * ============================================================================
  * Archimetrics — Shared Experiment Store & CSV Exporter (js/store.js)
  * ============================================================================
- * Persists recorded trials across Mode 1, Mode 2, and Mode 3 in localStorage.
- * Any mode can record a trial by calling:
- *   Archimetrics.Store.addTrial({ mode, label, fluidId, fluidName, fluidDensity,
- *     objectDensity, massKg, displacedLiters, buoyantForceN, weightN, status, notes })
+ * Persists recorded Archimedes' Principle trials across all three labs in
+ * localStorage, computes summary KPIs, and exports clean CSV datasets.
  * ============================================================================
  */
 (function (global) {
   "use strict";
 
   const Archimetrics = (global.Archimetrics = global.Archimetrics || {});
-  const STORAGE_KEY = "archimetrics_trials_v1";
+  const STORAGE_KEY = "archimetrics_row3_trials_v2";
   const listeners = new Set();
 
   let trials = loadFromStorage();
@@ -31,18 +29,14 @@
   function saveToStorage() {
     try {
       global.localStorage.setItem(STORAGE_KEY, JSON.stringify(trials));
-    } catch (_err) {
-      // Gracefully ignore storage quota / privacy mode errors
-    }
+    } catch (_err) {}
   }
 
   function notify() {
     listeners.forEach((fn) => {
       try {
         fn(trials);
-      } catch (_err) {
-        // Isolate subscriber errors
-      }
+      } catch (_err) {}
     });
   }
 
@@ -59,8 +53,8 @@
     const record = {
       id: "T-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6),
       timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
-      mode: entry.mode || "Mode 1: Floating & Sinking",
-      label: entry.label || "Custom Object",
+      mode: entry.mode || "Lab 01: Floating & Sinking",
+      label: entry.label || "Custom Block",
       fluidId: entry.fluidId || "freshwater",
       fluidName: entry.fluidName || "Freshwater",
       fluidDensity: Number(entry.fluidDensity) || 1000,
@@ -91,18 +85,22 @@
     notify();
   }
 
-  /** Seed a realistic multi-fluid demonstration dataset for quick analytics testing */
+  /** Seed 9 representative trials across all three Row-3 Archimedes' Principle labs */
   function seedSampleData() {
     const P = Archimetrics.Physics;
     const samples = [
-      { label: "Pine Wood (10 L)", massKg: 5.0, volumeLiters: 10, fluidId: "freshwater" },
-      { label: "Oak Wood (12 L)", massKg: 9.0, volumeLiters: 12, fluidId: "freshwater" },
-      { label: "Ice Block (15 L)", massKg: 13.75, volumeLiters: 15, fluidId: "seawater" },
-      { label: "Neutral Test (10 L)", massKg: 10.0, volumeLiters: 10, fluidId: "freshwater" },
-      { label: "Clay Brick (8 L)", massKg: 14.4, volumeLiters: 8, fluidId: "oil" },
-      { label: "Aluminum (10 L)", massKg: 27.0, volumeLiters: 10, fluidId: "seawater" },
-      { label: "HDPE Plastic (18 L)", massKg: 17.1, volumeLiters: 18, fluidId: "oil" },
-      { label: "Cork Block (16 L)", massKg: 3.84, volumeLiters: 16, fluidId: "glycerin" }
+      // Lab 01: Floating & Sinking
+      { mode: "Lab 01: Floating & Sinking", label: "Pine Wood (10 L)", massKg: 5.0, volumeLiters: 10, fluidId: "freshwater", imm: null },
+      { mode: "Lab 01: Floating & Sinking", label: "Ice Block (12 L)", massKg: 11.0, volumeLiters: 12, fluidId: "freshwater", imm: null },
+      { mode: "Lab 01: Floating & Sinking", label: "Neutral Test (10 L)", massKg: 10.0, volumeLiters: 10, fluidId: "freshwater", imm: null },
+      // Lab 02: Apparent Weight & Eureka Overflow
+      { mode: "Lab 02: Apparent Weight", label: "Aluminum @ 50% (10 L)", massKg: 27.0, volumeLiters: 10, fluidId: "freshwater", imm: 0.5 },
+      { mode: "Lab 02: Apparent Weight", label: "Aluminum @ 100% (10 L)", massKg: 27.0, volumeLiters: 10, fluidId: "freshwater", imm: 1.0 },
+      { mode: "Lab 02: Apparent Weight", label: "Clay Brick @ 100% (14 L)", massKg: 25.2, volumeLiters: 14, fluidId: "seawater", imm: 1.0 },
+      // Lab 03: Fluid Density & Mystery Lab
+      { mode: "Lab 03: Density & Mystery", label: "Oak in Oil (16 L)", massKg: 12.0, volumeLiters: 16, fluidId: "oil", imm: null },
+      { mode: "Lab 03: Density & Mystery", label: "HDPE in Seawater (18 L)", massKg: 17.1, volumeLiters: 18, fluidId: "seawater", imm: null },
+      { mode: "Lab 03: Density & Mystery", label: "Brick in Glycerin (15 L)", massKg: 27.0, volumeLiters: 15, fluidId: "glycerin", imm: null }
     ];
 
     samples.forEach((s) => {
@@ -110,10 +108,11 @@
       const res = P.calculateBuoyancy({
         massKg: s.massKg,
         volumeLiters: s.volumeLiters,
-        fluidDensity: fluid.density
+        fluidDensity: fluid.density,
+        immersionFraction: s.imm
       });
       addTrial({
-        mode: "Mode 1: Floating & Sinking",
+        mode: s.mode,
         label: s.label,
         fluidId: fluid.id,
         fluidName: fluid.name,
@@ -124,12 +123,14 @@
         buoyantForceN: res.buoyantForceN,
         weightN: res.weightN,
         status: res.status,
-        notes: `${res.submergedPercent.toFixed(1)}% submerged`
+        notes:
+          s.imm !== null
+            ? `W_app = ${res.apparentWeightN.toFixed(1)} N (${res.submergedPercent.toFixed(0)}% immersed)`
+            : `${res.submergedPercent.toFixed(1)}% submerged`
       });
     });
   }
 
-  /** Compute summary KPIs across any trial subset */
   function computeSummary(list) {
     const items = list || trials;
     const counts = { floating: 0, neutral: 0, sinking: 0 };
@@ -153,25 +154,14 @@
     };
   }
 
-  /** Export recorded trials to a downloadable CSV file */
   function exportCSV(list) {
     const items = list || trials;
     if (!items.length) return false;
 
     const headers = [
-      "Trial ID",
-      "Time",
-      "Mode",
-      "Object / Scenario",
-      "Fluid",
-      "Fluid Density (kg/m3)",
-      "Object Density (kg/m3)",
-      "Mass (kg)",
-      "Displaced Volume (L)",
-      "Buoyant Force (N)",
-      "Weight (N)",
-      "Behavior",
-      "Notes"
+      "Trial ID", "Time", "Lab Environment", "Object / Scenario", "Fluid",
+      "Fluid Density (kg/m3)", "Object Density (kg/m3)", "Mass (kg)",
+      "Displaced Volume (L)", "Buoyant Force (N)", "Weight (N)", "Behavior", "Notes"
     ];
 
     const escapeCell = (val) => {
@@ -180,19 +170,10 @@
     };
 
     const rows = items.map((t) => [
-      t.id,
-      t.timestamp,
-      t.mode,
-      t.label,
-      t.fluidName,
-      t.fluidDensity.toFixed(1),
-      t.objectDensity.toFixed(1),
-      t.massKg.toFixed(2),
-      t.displacedLiters.toFixed(2),
-      t.buoyantForceN.toFixed(2),
-      t.weightN.toFixed(2),
-      t.status,
-      t.notes
+      t.id, t.timestamp, t.mode, t.label, t.fluidName,
+      t.fluidDensity.toFixed(1), t.objectDensity.toFixed(1), t.massKg.toFixed(2),
+      t.displacedLiters.toFixed(2), t.buoyantForceN.toFixed(2), t.weightN.toFixed(2),
+      t.status, t.notes
     ]);
 
     const csv = [headers, ...rows].map((r) => r.map(escapeCell).join(",")).join("\n");

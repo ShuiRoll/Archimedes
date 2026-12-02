@@ -12,7 +12,8 @@
   const Archimetrics = (global.Archimetrics = global.Archimetrics || {});
 
   let activeView = "home";
-  let activeModeId = null;
+  let lastModeId = "mode1";
+  let mountedModeId = null;
 
   /** Display a short non-blocking toast notification */
   function showToast(message) {
@@ -31,6 +32,24 @@
 
   Archimetrics.showToast = showToast;
 
+  /** Download any <canvas> element as a high-DPI PNG image for reports */
+  function saveCanvasPNG(canvas, filename) {
+    if (!canvas || typeof canvas.toDataURL !== "function") return;
+    try {
+      const link = document.createElement("a");
+      link.download = filename || `archimetrics-${Date.now()}.png`;
+      link.href = canvas.toDataURL("image/png");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast(`Saved PNG snapshot: ${link.download}`);
+    } catch (_err) {
+      showToast("Unable to export canvas snapshot in this browser.");
+    }
+  }
+
+  Archimetrics.saveCanvasPNG = saveCanvasPNG;
+
   function updateTrialBadges(trials) {
     const count = trials.length;
     ["nav-trial-count", "home-trial-count", "sim-trial-count"].forEach((id) => {
@@ -39,7 +58,20 @@
     });
   }
 
-  function switchView(viewName) {
+  function unmountActiveMode() {
+    if (mountedModeId && Archimetrics.Modes && Archimetrics.Modes[mountedModeId]) {
+      try {
+        Archimetrics.Modes[mountedModeId].unmount();
+      } catch (_err) {
+        // Guard against teardown errors
+      }
+    }
+    mountedModeId = null;
+    const mountEl = document.getElementById("simulation-mount");
+    if (mountEl) mountEl.innerHTML = "";
+  }
+
+  function switchView(viewName, targetModeId) {
     activeView = viewName;
 
     document.querySelectorAll(".view").forEach((sec) => {
@@ -50,8 +82,14 @@
       btn.classList.toggle("is-active", btn.dataset.nav === viewName);
     });
 
-    if (viewName === "simulations" && !activeModeId) {
-      switchMode("mode1");
+    if (viewName === "simulations") {
+      const desired = targetModeId || lastModeId || "mode1";
+      if (mountedModeId !== desired) {
+        switchMode(desired);
+      }
+    } else {
+      // Stop animation loops & global keyboard/pointer listeners when leaving Simulations
+      unmountActiveMode();
     }
 
     if (viewName === "analytics") {
@@ -67,15 +105,12 @@
     const nextMode = Archimetrics.Modes && Archimetrics.Modes[modeId];
     if (!nextMode) return;
 
-    if (activeModeId && Archimetrics.Modes[activeModeId]) {
-      try {
-        Archimetrics.Modes[activeModeId].unmount();
-      } catch (_err) {
-        // Guard against teardown errors
-      }
-    }
+    if (mountedModeId === modeId) return;
 
-    activeModeId = modeId;
+    unmountActiveMode();
+
+    lastModeId = modeId;
+    mountedModeId = modeId;
 
     document.querySelectorAll(".mode-tab").forEach((tab) => {
       const isActive = tab.dataset.mode === modeId;
@@ -99,9 +134,7 @@
     // Wire Home launch buttons directly into specific modes
     document.querySelectorAll("[data-launch-mode]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const modeId = btn.dataset.launchMode;
-        switchView("simulations");
-        switchMode(modeId);
+        switchView("simulations", btn.dataset.launchMode);
       });
     });
 
@@ -119,6 +152,29 @@
       if (activeView === "analytics") {
         Archimetrics.Analytics.refresh();
       }
+    });
+
+    // Wire minimalist About & References footer dialogs
+    const wireDialog = (btnId, dialogId) => {
+      const btn = document.getElementById(btnId);
+      const dlg = document.getElementById(dialogId);
+      if (!btn || !dlg) return;
+      btn.addEventListener("click", () => {
+        if (typeof dlg.showModal === "function") dlg.showModal();
+        else dlg.setAttribute("open", "");
+      });
+      dlg.addEventListener("click", (e) => {
+        if (e.target === dlg) dlg.close();
+      });
+    };
+    wireDialog("footer-btn-about", "dialog-about");
+    wireDialog("footer-btn-refs", "dialog-refs");
+
+    document.querySelectorAll("[data-close-dialog]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const dlg = document.getElementById(btn.dataset.closeDialog);
+        if (dlg && typeof dlg.close === "function") dlg.close();
+      });
     });
   }
 

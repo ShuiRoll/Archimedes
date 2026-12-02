@@ -3,162 +3,126 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Archimetrics — Interactive Archimedes' Principle Laboratory</title>
+  <title>Archimetrics — Archimedes' Principle Virtual Laboratory</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <!-- Top Navigation Header -->
+  <!-- Minimalist Dark App Topbar -->
   <header class="topbar">
     <div class="topbar-inner">
       <button type="button" class="brand" data-nav="home" aria-label="Archimetrics Home">
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
             <rect x="2" y="2" width="28" height="28" rx="8" fill="url(#brandGrad)" />
-            <path d="M7 19.5C9.5 17.5 12 21.5 14.5 19.5C17 17.5 19.5 21.5 22 19.5C23.5 18.3 24.5 18.7 25 19.2V25H7V19.5Z" fill="rgba(255,255,255,0.88)" />
+            <path d="M7 19.5C9.5 17.5 12 21.5 14.5 19.5C17 17.5 19.5 21.5 22 19.5C23.5 18.3 24.5 18.7 25 19.2V25H7V19.5Z" fill="rgba(255,255,255,0.9)" />
             <rect x="11.5" y="9" width="9" height="9" rx="2" fill="#FFFFFF" stroke="#0C4A6E" stroke-width="1.5" />
             <defs>
               <linearGradient id="brandGrad" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#0284C7" />
-                <stop offset="1" stop-color="#0F766E" />
+                <stop stop-color="#38BDF8" />
+                <stop offset="1" stop-color="#0D9488" />
               </linearGradient>
             </defs>
           </svg>
         </span>
         <span class="brand-text">
           <strong>Archimetrics</strong>
-          <small>Archimedes' Principle Lab</small>
+          <small>Archimedes' Principle Lab · F<sub>b</sub> = &rho;<sub>f</sub> g V<sub>d</sub></small>
         </span>
       </button>
 
       <nav class="nav-links" aria-label="Primary navigation">
-        <button type="button" class="nav-btn is-active" data-nav="home">Home</button>
-        <button type="button" class="nav-btn" data-nav="simulations">Simulations</button>
+        <button type="button" class="nav-btn is-active" data-nav="home">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5" /><path d="M5 9.5V20h14V9.5" />
+          </svg>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="simulations">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M9 3h6M10 3v6.5L5.2 18.3A2 2 0 0 0 7 21h10a2 2 0 0 0 1.8-2.7L14 9.5V3" />
+          </svg>
+          <span>Simulations</span>
+        </button>
         <button type="button" class="nav-btn" data-nav="analytics">
-          Analytics
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+          </svg>
+          <span>Analytics</span>
           <span class="nav-badge" id="nav-trial-count">0</span>
         </button>
-        <button type="button" class="nav-btn" data-nav="learn">Learn</button>
+        <button type="button" class="nav-btn" data-nav="learn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5z" />
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+          </svg>
+          <span>Learn</span>
+        </button>
       </nav>
     </div>
   </header>
 
   <!-- Main Workspace Container -->
   <main class="main-container">
-    <!-- HOME VIEW -->
+    <!-- HOME VIEW: Visual Bento Hub -->
     <section id="view-home" class="view is-active" aria-labelledby="home-heading">
-      <div class="hero-card">
-        <div class="hero-copy">
-          <span class="eyebrow">Physics 101 · Fluid Mechanics Laboratory</span>
-          <h1 id="home-heading">Explore <span>Archimedes' Principle</span> through interactive physics &amp; live analytics.</h1>
-          <p class="hero-subtitle">
-            One unified buoyancy physics engine (<span class="formula-inline">F<sub>b</sub> = &rho;<sub>f</sub> g V<sub>d</sub></span>),
-            three real-world laboratory environments, and an integrated Business Analytics dashboard—built to run 100% offline in your browser.
-          </p>
-          <div class="hero-actions">
-            <button type="button" class="btn btn-primary btn-lg" data-launch-mode="mode1">
-              Launch Mode 1: Floating &amp; Sinking Lab
-            </button>
-            <button type="button" class="btn btn-secondary btn-lg" data-nav="analytics">
-              Open Analytics Dashboard
-            </button>
-          </div>
+      <div class="bento-intro">
+        <div>
+          <h1 id="home-heading">Archimedes' Principle Laboratory</h1>
+          <p>Select an environment to explore fluid displacement, apparent weight, and density — powered by <code>F_b = &rho;_f &middot; g &middot; V_d</code>.</p>
         </div>
-        <div class="hero-formula-box">
-          <div class="formula-pill">Core Law</div>
-          <div class="formula-display">F<sub>b</sub> = &rho;<sub>f</sub> &middot; g &middot; V<sub>d</sub></div>
-          <p class="formula-caption">
-            The upward buoyant force exerted on a body immersed in a fluid equals the weight of the fluid it displaces.
-          </p>
-          <div class="hero-mini-stats">
-            <div>
-              <strong>3</strong>
-              <span>Lab Modes</span>
-            </div>
-            <div>
-              <strong>5+</strong>
-              <span>Test Fluids</span>
-            </div>
-            <div>
-              <strong id="home-trial-count">0</strong>
-              <span>Logged Trials</span>
-            </div>
-          </div>
+        <div class="bento-stat-pill">
+          <span class="pill-dot"></span>
+          <span><strong id="home-trial-count">0</strong> Logged Trials</span>
         </div>
       </div>
 
-      <div class="section-header">
-        <h2>3 Interactive Simulations &amp; Built-In Physics Games</h2>
-        <p>Every simulation combines an interactive physics sandbox with a built-in challenge game and live Analytics logging.</p>
-      </div>
-
-      <div class="mode-grid">
-        <article class="mode-card mode-card--ready">
-          <div class="mode-card-top">
-            <span class="mode-index">01</span>
-            <span class="status-pill status-pill--live">Ready</span>
+      <div class="bento-grid">
+        <!-- 01: Full-Width Visual Hero Card -->
+        <button type="button" class="bento-card bento-card--wide" data-launch-mode="mode1">
+          <div class="bento-media bento-media--wide">
+            <img src="assets/card-floating.png" alt="Floating, neutral, and sinking objects in fluid tank" />
           </div>
-          <h3>Floating &amp; Sinking Lab</h3>
-          <p>
-            Drop objects into an interactive fluid tank with rising water levels, live force vectors, a Spring Scale &amp; Eureka Overflow Beaker, and a Mystery Material Challenge game.
-          </p>
-          <ul class="mode-tags">
-            <li>Free Drop Dynamics</li>
-            <li>Apparent Weight</li>
-            <li>Mystery Game</li>
-          </ul>
-          <button type="button" class="btn btn-primary" data-launch-mode="mode1">Open Mode 1</button>
-        </article>
-
-        <article class="mode-card mode-card--ready">
-          <div class="mode-card-top">
-            <span class="mode-index">02</span>
-            <span class="status-pill status-pill--live">Ready</span>
+          <div class="bento-caption">
+            <h2>01 &mdash; Floating &amp; Sinking Laboratory</h2>
+            <p>Explore object density, equilibrium submersion, force vectors, and rising water displacement.</p>
           </div>
-          <h3>Ship &amp; Cargo Loading</h3>
-          <p>
-            Load cargo containers onto a vessel hull, monitor the 85% Plimsoll safe-draft line across Seawater vs. Freshwater, and beat Harbor Master loading contracts.
-          </p>
-          <ul class="mode-tags">
-            <li>Plimsoll Line</li>
-            <li>Sea-to-River Lab</li>
-            <li>Harbor Master Game</li>
-          </ul>
-          <button type="button" class="btn btn-primary" data-launch-mode="mode2">Open Mode 2</button>
-        </article>
+        </button>
 
-        <article class="mode-card mode-card--ready">
-          <div class="mode-card-top">
-            <span class="mode-index">03</span>
-            <span class="status-pill status-pill--live">Ready</span>
+        <!-- 02: Left Visual Card -->
+        <button type="button" class="bento-card" data-launch-mode="mode2">
+          <div class="bento-media">
+            <img src="assets/card-eureka.png" alt="Spring scale and Eureka overflow beaker apparatus" />
           </div>
-          <h3>Submarine Buoyancy</h3>
-          <p>
-            Control ballast water inside a fixed-volume submarine hull to master positive, neutral, and negative buoyancy, and complete Depth Hover sonar missions.
-          </p>
-          <ul class="mode-tags">
-            <li>Ballast Cutaway</li>
-            <li>Salinity Layers</li>
-            <li>Depth Hover Game</li>
-          </ul>
-          <button type="button" class="btn btn-primary" data-launch-mode="mode3">Open Mode 3</button>
-        </article>
+          <div class="bento-caption">
+            <h2>02 &mdash; Apparent Weight &amp; Eureka Lab</h2>
+            <p>Spring scale &amp; overflow beaker proving W &minus; W<sub>app</sub> = F<sub>b</sub> = W<sub>disp</sub>.</p>
+          </div>
+        </button>
 
-        <article class="mode-card mode-card--analytics">
-          <div class="mode-card-top">
-            <span class="mode-index">04</span>
-            <span class="status-pill status-pill--live">Live Dashboard</span>
+        <!-- 03: Right Visual Card -->
+        <button type="button" class="bento-card" data-launch-mode="mode3">
+          <div class="bento-media">
+            <img src="assets/card-mystery.png" alt="Mystery block compared across multiple laboratory fluids" />
           </div>
-          <h3>Experiment Analytics</h3>
-          <p>
-            Track recorded trials across all modes, visualize <strong>F<sub>b</sub> vs. V<sub>d</sub></strong> across fluid densities, review automated interpretations, and export CSV data.
-          </p>
-          <ul class="mode-tags">
-            <li>Offline Charts</li>
-            <li>Auto-Analysis</li>
-            <li>CSV Export</li>
-          </ul>
-          <button type="button" class="btn btn-secondary" data-nav="analytics">Open Analytics</button>
-        </article>
+          <div class="bento-caption">
+            <h2>03 &mdash; Fluid Density &amp; Mystery Lab</h2>
+            <p>Compare fluids side-by-side and identify unknown materials using &rho; = m / V.</p>
+          </div>
+        </button>
+
+        <!-- Analytics Horizontal Bar Card -->
+        <button type="button" class="bento-strip-card" data-nav="analytics">
+          <span class="bento-strip-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 17l6-6 4 4 8-8" /><path d="M17 7h4v4" />
+            </svg>
+          </span>
+          <span class="bento-strip-copy">
+            <strong>Experiment Analytics</strong>
+            <span>Compare experimental results (F<sub>b</sub> vs. V<sub>d</sub>) across all three environments and export CSV.</span>
+          </span>
+          <span class="bento-strip-arrow" aria-hidden="true">&rarr;</span>
+        </button>
       </div>
     </section>
 
@@ -166,27 +130,27 @@
     <section id="view-simulations" class="view" aria-labelledby="sim-switcher-label">
       <div class="sim-bar">
         <div class="sim-bar-left">
-          <span id="sim-switcher-label" class="sim-bar-label">Environment:</span>
-          <div class="mode-tabs" role="tablist" aria-label="Simulation Modes">
+          <span id="sim-switcher-label" class="sim-bar-label">Lab:</span>
+          <div class="mode-tabs" role="tablist" aria-label="Simulation Labs">
             <button type="button" class="mode-tab is-active" role="tab" aria-selected="true" data-mode="mode1">
-              <span class="tab-dot tab-dot--live"></span> 01 · Floating &amp; Sinking
+              <span class="tab-dot tab-dot--live"></span> 01 &middot; Floating &amp; Sinking
             </button>
             <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="mode2">
-              <span class="tab-dot tab-dot--live"></span> 02 · Ship &amp; Cargo
+              <span class="tab-dot tab-dot--live"></span> 02 &middot; Apparent Weight
             </button>
             <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="mode3">
-              <span class="tab-dot tab-dot--live"></span> 03 · Submarine
+              <span class="tab-dot tab-dot--live"></span> 03 &middot; Fluid Density &amp; Mystery
             </button>
           </div>
         </div>
         <div class="sim-bar-right">
           <button type="button" class="btn btn-ghost btn-sm" data-nav="analytics">
-            View Logged Trials (<span id="sim-trial-count">0</span>)
+            Logged Trials (<span id="sim-trial-count">0</span>)
           </button>
         </div>
       </div>
 
-      <!-- Active simulation mode mounts here -->
+      <!-- Active simulation lab mounts here -->
       <div id="simulation-mount" class="simulation-mount"></div>
     </section>
 
@@ -201,19 +165,76 @@
     </section>
   </main>
 
+  <!-- Minimalist About Footer (Real-Life Applications & References) -->
+  <footer class="app-footer">
+    <div class="app-footer-inner">
+      <span class="footer-meta">
+        <strong>Archimetrics</strong> &middot; Fluid Mechanics Virtual Lab (Archimedes' Principle)
+      </span>
+      <div class="footer-links">
+        <button type="button" class="footer-link-btn" id="footer-btn-about">About &amp; Real-Life Applications</button>
+        <span class="footer-sep" aria-hidden="true">&middot;</span>
+        <button type="button" class="footer-link-btn" id="footer-btn-refs">Scientific References</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- About & Real-Life Applications Dialog -->
+  <dialog id="dialog-about" class="app-dialog" aria-labelledby="dialog-about-title">
+    <div class="dialog-header">
+      <h3 id="dialog-about-title">About Archimetrics &amp; Real-Life Applications</h3>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-dialog="dialog-about" aria-label="Close">&times;</button>
+    </div>
+    <div class="dialog-body">
+      <p>
+        <strong>Archimetrics</strong> is an offline interactive virtual laboratory demonstrating
+        <strong>Archimedes' Principle</strong> (<code>F<sub>b</sub> = &rho;<sub>f</sub> &middot; g &middot; V<sub>d</sub></code>)
+        through floating &amp; sinking dynamics, Eureka overflow apparent-weight verification, and multi-fluid density analysis.
+      </p>
+      <h4>Real-Life Applications</h4>
+      <ul>
+        <li><strong>Hydrostatic Weighing &amp; Metallurgy:</strong> Measuring apparent weight loss and displaced volume non-destructively identifies unknown metals, alloys, and gemstones.</li>
+        <li><strong>Hydrometers &amp; Fluid Quality Control:</strong> Automotive battery testers, lactometers, and brewing hydrometers float at calibrated depths proportional to fluid density.</li>
+        <li><strong>Everyday Flotation &amp; Maritime Design:</strong> Life jackets, buoys, icebergs, ships, and underwater vessels all balance total weight against the weight of displaced fluid.</li>
+      </ul>
+      <h4>Program &amp; SDG Alignment</h4>
+      <ul>
+        <li><strong>IT &amp; Business Analytics:</strong> Logs experiments into structured datasets, analyzes empirical vs. theoretical slopes (<code>F<sub>b</sub> / V<sub>d</sub></code>), and exports CSV files.</li>
+        <li><strong>Sustainable Development Goals:</strong> Supports <strong>SDG 4</strong> (Quality Education), <strong>SDG 10</strong> (Reduced Inequalities via free offline browser access), and <strong>SDG 17</strong> (Teamwork &amp; knowledge sharing).</li>
+      </ul>
+    </div>
+  </dialog>
+
+  <!-- Scientific References Dialog -->
+  <dialog id="dialog-refs" class="app-dialog" aria-labelledby="dialog-refs-title">
+    <div class="dialog-header">
+      <h3 id="dialog-refs-title">Scientific References &amp; Technical Resources</h3>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-dialog="dialog-refs" aria-label="Close">&times;</button>
+    </div>
+    <div class="dialog-body">
+      <ul class="ref-list">
+        <li>Halliday, D., Resnick, R., &amp; Walker, J. (2018). <em>Fundamentals of Physics</em> (11th ed., Chapter 14: Fluids). John Wiley &amp; Sons.</li>
+        <li>Moebs, W., Ling, S. J., &amp; Sanny, J. (2016). <em>University Physics Volume 1</em> (Chapter 14: Fluid Mechanics &mdash; Section 14.4 Archimedes' Principle and Buoyancy). OpenStax, Rice University.</li>
+        <li>Mozilla Developer Network (MDN). (2025). <em>HTML5 Canvas API &amp; Web Audio API Documentation</em>. Mozilla Foundation.</li>
+        <li>United Nations. (2015). <em>Transforming Our World: The 2030 Agenda for Sustainable Development</em> (SDG 4, SDG 10, and SDG 17).</li>
+        <li>Young, H. D., &amp; Freedman, R. A. (2020). <em>University Physics with Modern Physics</em> (15th ed., Chapter 12: Fluid Mechanics). Pearson.</li>
+      </ul>
+    </div>
+  </dialog>
+
   <!-- Toast Notification -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <!--
-    Classic script loading (no ES module CORS issues when opened directly via file://).
+    Classic script loading (100% offline-ready directly via file:// with zero CORS errors).
     All modules attach cleanly to window.Archimetrics.
   -->
   <script src="js/physics.js"></script>
   <script src="js/store.js"></script>
   <script src="js/charts.js"></script>
   <script src="js/mode1-floating.js"></script>
-  <script src="js/mode2-ship.js"></script>
-  <script src="js/mode3-submarine.js"></script>
+  <script src="js/mode2-eureka.js"></script>
+  <script src="js/mode3-mystery.js"></script>
   <script src="js/analytics.js"></script>
   <script src="js/learn.js"></script>
   <script src="js/app.js"></script>
